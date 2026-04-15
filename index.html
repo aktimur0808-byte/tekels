@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Для тебя ❤️</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    font-family: monospace;
+    color: #00ffcc;
+}
+
+/* Центр */
+.center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+/* Текст */
+#typing {
+    font-size: 22px;
+    white-space: pre-line;
+}
+
+/* Кнопки */
+button {
+    padding: 15px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    margin: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#yes {
+    background: #00ff88;
+}
+
+#no {
+    background: red;
+    color: white;
+    position: absolute;
+}
+
+/* скрытые */
+.hidden {
+    display: none;
+}
+
+/* финал */
+#final {
+    font-size: 2em;
+    opacity: 0;
+    transition: 2s;
+}
+
+/* glitch */
+.glitch {
+    animation: glitch 0.2s infinite;
+}
+
+@keyframes glitch {
+    0% { transform: translate(1px, -1px); }
+    50% { transform: translate(-1px, 1px); }
+    100% { transform: translate(1px, 1px); }
+}
+
+/* вспышка */
+.flash {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* сердца */
+.heart {
+    position: absolute;
+    color: red;
+    animation: float linear infinite;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh); opacity: 1; }
+    to { transform: translateY(-10vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="center" id="intro">
+    <div id="typing"></div>
+</div>
+
+<div class="center hidden" id="question">
+    <h1>Котёнок, ты меня любишь? ❤️</h1>
+    <button id="yes">Да ❤️</button>
+    <button id="no">Нет 🙈</button>
+</div>
+
+<div class="center hidden" id="final"></div>
+
+<div class="flash" id="flash"></div>
+
+<script>
+const typing = document.getElementById("typing");
+const intro = document.getElementById("intro");
+const question = document.getElementById("question");
+const final = document.getElementById("final");
+
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+
+const flash = document.getElementById("flash");
+
+let yesSize = 1;
+let noTexts = ["Нет 🙈", "Ты уверена?", "Подумай ещё 😏", "Ошибка 😈", "Нельзя выбрать"];
+
+
+// ПЕЧАТАЮЩИЙСЯ ТЕКСТ
+async function typeText(text, speed=40) {
+    typing.innerHTML = "";
+    for (let i = 0; i < text.length; i++) {
+        typing.innerHTML += text[i];
+        await new Promise(r => setTimeout(r, speed));
+    }
+}
+
+// ИНТРО
+async function startIntro() {
+    await typeText("Инициализация системы...\n");
+    await typeText("Поиск чувств...\n");
+    await typeText("Обнаружено: любовь ❤️\n");
+
+    typing.classList.add("glitch");
+
+    setTimeout(() => {
+        intro.classList.add("hidden");
+        question.classList.remove("hidden");
+    }, 1000);
+}
+
+startIntro();
+
+
+// КНОПКА "НЕТ"
+function moveNo() {
+    const maxX = window.innerWidth - noBtn.offsetWidth;
+    const maxY = window.innerHeight - noBtn.offsetHeight;
+
+    noBtn.style.left = Math.random() * maxX + "px";
+    noBtn.style.top = Math.random() * maxY + "px";
+
+    noBtn.innerText = noTexts[Math.floor(Math.random() * noTexts.length)];
+
+    yesSize += 0.2;
+    yesBtn.style.transform = "scale(" + yesSize + ")";
+}
+
+noBtn.addEventListener("mouseover", moveNo);
+noBtn.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    moveNo();
+});
+
+
+// НАЖАЛИ ДА
+yesBtn.onclick = async () => {
+    question.classList.add("hidden");
+
+    // вспышка
+    flash.style.opacity = 1;
+    setTimeout(() => flash.style.opacity = 0, 300);
+
+    final.classList.remove("hidden");
+
+    // печать финала
+    const text = "Котёнок...\nЯ тебя безумно сильно люблю ❤️";
+    final.innerHTML = "";
+
+    for (let i = 0; i < text.length; i++) {
+        final.innerHTML += text[i];
+        await new Promise(r => setTimeout(r, 50));
+    }
+
+    final.style.opacity = 1;
+
+    setInterval(createHeart, 80);
+};
+
+
+// СЕРДЦА
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "❤️";
+
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (15 + Math.random() * 40) + "px";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 5000);
+}
+</script>
+
+</body>
+</html>
